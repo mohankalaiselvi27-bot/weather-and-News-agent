@@ -1,0 +1,38 @@
+name: Daily Weather and News Agent
+
+on:
+  schedule:
+    # GitHub Actions cron uses UTC time.
+    # 07:30 AM IST (UTC+05:30) == 02:00 UTC
+    # Format: minute hour day-of-month month day-of-week
+    - cron: '0 2 * * *'
+  workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+jobs:
+  send-weather-news-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests python-dotenv
+
+      - name: Run Weather and News Agent
+        env:
+          LATITUDE: ${{ secrets.LATITUDE }}
+          LONGITUDE: ${{ secrets.LONGITUDE }}
+          TIMEZONE: ${{ secrets.TIMEZONE || 'Asia/Kolkata' }}
+          LOCATION_LABEL: ${{ secrets.LOCATION_LABEL }}
+          CURRENTS_API_KEY: ${{ secrets.CURRENTS_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
+          SENDER_APP_PASSWORD: ${{ secrets.SENDER_APP_PASSWORD }}
+          RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
+        run: python upapp.py
